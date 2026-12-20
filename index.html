@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
@@ -31,6 +32,7 @@
       --radius-md: 12px;
       --radius-sm: 8px;
     }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -69,6 +71,7 @@
       overflow: hidden;
     }
 
+    /* Header / HUD */
     .hud {
       display: flex;
       flex-direction: column;
@@ -201,6 +204,7 @@
       transform: scale(0.92) rotate(-8deg);
     }
 
+    /* Barra de objetivo da fase ativa */
     .stage-banner {
       display: flex;
       align-items: center;
@@ -233,6 +237,7 @@
       text-align: right;
     }
 
+    /* Bag area */
     .bag-stage {
       position: relative;
       flex: 1 1 auto;
@@ -394,6 +399,7 @@
       white-space: nowrap;
     }
 
+    /* Talão de supermercado impresso no fim da partida */
     .receipt-card {
       width: 100%;
       max-width: 326px;
@@ -508,6 +514,7 @@
     .toast-banner.warn { background: #B8650A; color: #FFFDF8; }
     .toast-banner.good { background: #2D7D46; color: #FFFDF8; }
 
+    /* Bottom Tray */
     .tray-section {
       flex-shrink: 0;
       background: var(--bg-card);
@@ -641,6 +648,7 @@
       filter: drop-shadow(0 12px 16px rgba(44, 34, 24, 0.28));
     }
 
+    /* Overlays */
     .overlay {
       position: fixed;
       inset: 0;
@@ -697,6 +705,7 @@
       color: var(--ok);
     }
 
+    /* Seletor de 30 fases */
     .chapter-block {
       width: 100%;
       text-align: left;
@@ -829,10 +838,11 @@
       .bag-stage { padding-top: 16px; }
       .brand-title { font-size: 1.2rem; }
     }
-</style>
+  </style>
 </head>
 <body>
   <main class="app-shell">
+    <!-- Top HUD -->
     <header class="hud">
       <div class="hud-top">
         <div class="brand">
@@ -867,6 +877,7 @@
           </button>
         </div>
       </div>
+
       <div class="hud-stats">
         <div class="stat-card">
           <span class="stat-label">Pontos</span>
@@ -888,6 +899,7 @@
       </div>
     </header>
 
+    <!-- Reusable Kraft Shopping Bag -->
     <section class="bag-stage" aria-label="Saco de compras">
       <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
       <div id="bagWrap" class="bag-wrap">
@@ -909,6 +921,7 @@
       </div>
     </section>
 
+    <!-- Bottom Grocery Tray -->
     <section class="tray-section" aria-label="Tabuleiro de compras">
       <div class="tray-bar">
         <div class="legend-row">
@@ -932,23 +945,30 @@
       </div>
       <div id="trayGrid" class="tray-grid"></div>
     </section>
-</main>
-<canvas id="dragCanvas"></canvas>
-<div id="startOverlay" class="overlay">
+  </main>
+
+  <canvas id="dragCanvas"></canvas>
+
+  <!-- Initial Start Overlay -->
+  <div id="startOverlay" class="overlay">
     <div class="overlay-card" style="padding:18px 20px; gap:10px; max-width:286px;">
       <h2 class="overlay-title" style="font-size:1.55rem;">Saco Cheio</h2>
       <button id="startBtn" class="btn-primary" type="button">Jogar Fase 1</button>
       <button id="openStagesFromStartBtn" class="btn-secondary" type="button">Escolher Fase (1–30)</button>
     </div>
   </div>
-<div id="stagesOverlay" class="overlay hidden">
+
+  <!-- Seletor de Fases (1 a 30) -->
+  <div id="stagesOverlay" class="overlay hidden">
     <div class="overlay-card">
       <h2 class="overlay-title" style="font-size:1.35rem;">Idas às Compras</h2>
       <div id="stagesContainer" style="width:100%; display:flex; flex-direction:column; gap:10px;"></div>
       <button id="closeStagesBtn" class="btn-secondary" type="button">Fechar</button>
     </div>
   </div>
-<div id="gameOverOverlay" class="overlay hidden">
+
+  <!-- Game Over / Stage Clear Overlay (Talão Impresso) -->
+  <div id="gameOverOverlay" class="overlay hidden">
     <div class="receipt-card">
       <div class="receipt-head">
         <h2 id="gameOverTitle" class="receipt-store">SACO CHEIO</h2>
@@ -986,7 +1006,8 @@
       <div id="shareFeedback" class="share-feedback"></div>
     </div>
   </div>
-<script>
+
+  <script>
     (() => {
       "use strict";
 
@@ -1002,6 +1023,7 @@
       const STORAGE_LANG_MANUAL = "saco_cheio_lang_manual_v1";
       const STORAGE_NO_ADS = "saco_cheio_no_ads_v1";
 
+      // Ponte nativa opcional para Capacitor / Google Play (com fallback limpo no browser)
       const SacoCheioNative = window.SacoCheioNative || {
         isNoAds() {
           return localStorage.getItem(STORAGE_NO_ADS) === "1";
@@ -1595,6 +1617,7 @@
 
       const sound = new SoundEngine();
 
+      // DOM elements
       const gameCanvas = document.getElementById("gameCanvas");
       const gCtx = gameCanvas.getContext("2d");
       const dragCanvas = document.getElementById("dragCanvas");
@@ -1644,7 +1667,8 @@
       const shareBtn = document.getElementById("shareBtn");
       const shareFeedback = document.getElementById("shareFeedback");
 
-      let mode = "stage";
+      // Game state
+      let mode = "stage"; // "stage" | "free" | "daily"
       let currentStageNum = 1;
       let unlockedStageNum = Math.max(1, Math.min(TOTAL_STAGES, Number(localStorage.getItem(STORAGE_UNLOCKED_STAGE) || "1") || 1));
       let festiveUnlocked = localStorage.getItem(STORAGE_FESTIVE_UNLOCKED) === "1";
@@ -1868,6 +1892,7 @@
         };
       }
 
+      // Coloca artigos iniciais pesados/médios no fundo do saco nas fases mais avançadas
       function prefillStageBag(count) {
         if (count <= 0) return;
         const solids = CATALOG.filter((c) => c.tier !== "fragile" && c.h === 1);
@@ -2500,6 +2525,7 @@
           gameOver = false;
           crushes = Math.min(crushes, 1);
 
+          // Limpa as 2 linhas superiores ocupadas ou as 2 primeiras do saco
           const rowsToClear = new Set([0, 1]);
           const surviving = new Map();
           for (const item of itemsMap.values()) {
@@ -2646,6 +2672,7 @@
         const rect = gameCanvas.getBoundingClientRect();
         gCtx.clearRect(0, 0, rect.width, rect.height);
 
+        // Fundo da grelha
         gCtx.fillStyle = "rgba(255, 250, 240, 0.45)";
         gCtx.beginPath();
         gCtx.roundRect(x, y, w, h, 8);
@@ -2666,6 +2693,7 @@
           gCtx.stroke();
         }
 
+        // Artigos colocados
         for (const item of itemsMap.values()) {
           if (Math.abs(item.visualOffsetY) > 0.5) {
             item.visualOffsetY *= Math.pow(0.001, dt);
@@ -2692,6 +2720,7 @@
           }
         }
 
+        // Pré-visualização (arrastar / pairar)
         const previewItem = dragState ? dragState.item : (selectedIndex >= 0 && tray[selectedIndex] && !tray[selectedIndex].used ? tray[selectedIndex].item : null);
         if (previewItem && hoverCell) {
           const valid = canPlace(previewItem, hoverCell.col, hoverCell.row);
@@ -2713,6 +2742,7 @@
           gCtx.stroke();
         }
 
+        // Partículas
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx;
@@ -2739,6 +2769,7 @@
         requestAnimationFrame(animate);
       }
 
+      // Eventos
       window.addEventListener("pointermove", (e) => {
         if (!dragState) return;
         dragState.x = e.clientX;
@@ -2847,3 +2878,4 @@
   </script>
 </body>
 </html>
+```
